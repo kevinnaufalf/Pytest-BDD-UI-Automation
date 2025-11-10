@@ -1,0 +1,48 @@
+# For M1 Macs, This docker compose file starts an arm specific selenium grid.
+# Add the `-d` flag at the end for detached execution
+# To stop the execution, hit Ctrl+C, and then `docker-compose -f docker-compose-v3-dev-channel.yml down`
+version: "3"
+services:
+    node-chrome:
+      image: seleniarm/node-chromium:107.0
+      platform: linux/arm64
+      volumes:
+        - ./assets:/opt/selenium/assets
+        - ./config.toml:/opt/bin/config.toml
+        - /var/run/docker.sock:/var/run/docker.sock
+      depends_on:
+        - seleniarm-hub
+      environment:
+        - SE_EVENT_BUS_HOST=seleniarm-hub
+        - SE_EVENT_BUS_PUBLISH_PORT=4442
+        - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+        - SE_NODE_MAX_INSTANCES=3
+        - SE_NODE_MAX_SESSIONS=3
+        - VNC_NO_PASSWORD=1
+    seleniarm-hub:
+      platform: linux/arm64
+      image: seleniarm/hub:4.5.3-20221025
+      container_name: seleniarm-hub
+      ports:
+        - "4442:4442"
+        - "4443:4443"
+        - "4444:4444"
+    allure:
+      image: "frankescobar/allure-docker-service"
+      platform: linux/arm64
+      environment:
+        CHECK_RESULTS_EVERY_SECONDS: 1
+        KEEP_HISTORY: 1
+      ports:
+        - "5050:5050"
+      volumes:
+        - ${PWD}/allure-results:/app/allure-results
+        - ${PWD}/allure-reports:/app/default-reports
+    allure-ui:
+      image: "frankescobar/allure-docker-service-ui"
+      platform: linux/arm64
+      environment:
+        ALLURE_DOCKER_PUBLIC_API_URL: "http://localhost:5050"
+        ALLURE_DOCKER_PUBLIC_API_URL_PREFIX: ""
+      ports:
+        - "5252:5252"

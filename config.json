@@ -1,0 +1,7 @@
+{
+  "selenium_hub_url": "http://192.168.11.109:4445/wd/hub",
+  "browser": "chrome",
+  "headless": false,
+  "remote": true,
+  "implicit_wait": 10
+}
